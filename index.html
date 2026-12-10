@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ideen Board – Video & Konzepte</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .card-hover { transition: all 0.2s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1); }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold text-lg shadow-md">
+          IB
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 leading-tight">Ideen Board</h1>
+          <p class="text-sm text-slate-500">Video-Ideen & Konzepte</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnExport" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">
+          Exportieren
+        </button>
+        <button id="btnImport" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">
+          Importieren
+        </button>
+        <button id="btnNew" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Neue Idee
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Stats + Filter -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div class="flex gap-4 text-sm">
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-slate-500">Gesamt:</span>
+          <span id="statTotal" class="font-semibold text-slate-900 ml-1">0</span>
+        </div>
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-slate-500">Video:</span>
+          <span id="statVideo" class="font-semibold text-brand-600 ml-1">0</span>
+        </div>
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+          <span class="text-slate-500">Konzept:</span>
+          <span id="statConcept" class="font-semibold text-violet-600 ml-1">0</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="searchInput" type="search" placeholder="Suchen..." class="px-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent w-full sm:w-48">
+        <select id="filterType" class="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
+          <option value="all">Alle Typen</option>
+          <option value="video">Video-Idee</option>
+          <option value="concept">Konzept</option>
+        </select>
+        <select id="filterStatus" class="px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
+          <option value="all">Alle Status</option>
+          <option value="idea">Idee</option>
+          <option value="progress">In Arbeit</option>
+          <option value="done">Fertig</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-20">
+      <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-brand-100 to-brand-200 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-semibold text-slate-800 mb-2">Noch keine Ideen</h2>
+      <p class="text-slate-500 mb-6 max-w-md mx-auto">Halte deine Video-Ideen und Konzepte hier fest. Alles wird lokal in deinem Browser gespeichert.</p>
+      <button id="btnEmptyNew" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-sm transition">
+        Erste Idee erstellen
+      </button>
+    </div>
+
+    <!-- Ideas Grid -->
+    <div id="ideasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Cards will be injected here -->
+    </div>
+  </main>
+
+  <!-- Modal: New / Edit -->
+  <div id="modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" id="modalBackdrop"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Neue Idee</h2>
+          <button id="btnCloseModal" class="p-1.5 hover:bg-slate-100 rounded-lg transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <form id="ideaForm" class="p-6 space-y-5">
+          <input type="hidden" id="ideaId" />
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Titel *</label>
+            <input id="ideaTitle" type="text" required placeholder="z.B. 10 Tipps für besseres Storytelling"
+              class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Beschreibung / Konzept</label>
+            <textarea id="ideaDesc" rows="5" placeholder="Schreibe hier dein Konzept, die Struktur, Notizen..."
+              class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Typ</label>
+              <select id="ideaType" class="w-full px-3 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white text-sm">
+                <option value="video">Video-Idee</option>
+                <option value="concept">Konzept</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5">Status</label>
+              <select id="ideaStatus" class="w-full px-3 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white text-sm">
+                <option value="idea">Idee</option>
+                <option value="progress">In Arbeit</option>
+                <option value="done">Fertig</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Tags <span class="text-slate-400 font-normal">(mit Komma trennen)</span></label>
+            <input id="ideaTags" type="text" placeholder="z.B. tutorial, short, comedy"
+              class="w-full px-4 py-2.5 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent text-sm">
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button type="button" id="btnCancel" class="flex-1 px-4 py-2.5 border border-slate-200 text-slate-700 font-medium rounded-lg hover:bg-slate-50 transition text-sm">
+              Abbrechen
+            </button>
+            <button type="submit" class="flex-1 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg shadow-sm transition text-sm">
+              Speichern
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <!-- Hidden file input for import -->
+  <input type="file" id="importFile" accept=".json" class="hidden" />
+
+  <script>
+    // ========== Data Layer ==========
+    const STORAGE_KEY = 'ideen-board-v1';
+
+    function loadIdeas() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveIdeas(ideas) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    // ========== UI Helpers ==========
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    function openModal(idea = null) {
+      const modal = document.getElementById('modal');
+      document.getElementById('modalTitle').textContent = idea ? 'Idee bearbeiten' : 'Neue Idee';
+      document.getElementById('ideaId').value = idea ? idea.id : '';
+      document.getElementById('ideaTitle').value = idea ? idea.title : '';
+      document.getElementById('ideaDesc').value = idea ? idea.description : '';
+      document.getElementById('ideaType').value = idea ? idea.type : 'video';
+      document.getElementById('ideaStatus').value = idea ? idea.status : 'idea';
+      document.getElementById('ideaTags').value = idea ? (idea.tags || []).join(', ') : '';
+      modal.classList.remove('hidden');
+      document.getElementById('ideaTitle').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('ideaForm').reset();
+    }
+
+    function statusLabel(s) {
+      return { idea: 'Idee', progress: 'In Arbeit', done: 'Fertig' }[s] || s;
+    }
+
+    function statusClass(s) {
+      return {
+        idea: 'bg-amber-50 text-amber-700 border-amber-200',
+        progress: 'bg-blue-50 text-blue-700 border-blue-200',
+        done: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      }[s] || 'bg-slate-50 text-slate-600';
+    }
+
+    function typeLabel(t) {
+      return t === 'video' ? 'Video-Idee' : 'Konzept';
+    }
+
+    function typeClass(t) {
+      return t === 'video'
+        ? 'bg-brand-50 text-brand-700 border-brand-200'
+        : 'bg-violet-50 text-violet-700 border-violet-200';
+    }
+
+    // ========== Render ==========
+    function render() {
+      const ideas = loadIdeas();
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const typeFilter = document.getElementById('filterType').value;
+      const statusFilter = document.getElementById('filterStatus').value;
+
+      let filtered = ideas.filter(i => {
+        const matchSearch = !search ||
+          i.title.toLowerCase().includes(search) ||
+          (i.description || '').toLowerCase().includes(search) ||
+          (i.tags || []).some(t => t.toLowerCase().includes(search));
+        const matchType = typeFilter === 'all' || i.type === typeFilter;
+        const matchStatus = statusFilter === 'all' || i.status === statusFilter;
+        return matchSearch && matchType && matchStatus;
+      });
+
+      // Sort: newest first
+      filtered.sort((a, b) => b.createdAt - a.createdAt);
+
+      // Stats
+      document.getElementById('statTotal').textContent = ideas.length;
+      document.getElementById('statVideo').textContent = ideas.filter(i => i.type === 'video').length;
+      document.getElementById('statConcept').textContent = ideas.filter(i => i.type === 'concept').length;
+
+      const grid = document.getElementById('ideasGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (ideas.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 text-slate-500">
+            <p class="text-lg font-medium mb-1">Keine Treffer</p>
+            <p class="text-sm">Passe die Filter oder die Suche an.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(idea => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 card-hover fade-in flex flex-col" data-id="${idea.id}">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${typeClass(idea.type)}">${typeLabel(idea.type)}</span>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full border ${statusClass(idea.status)}">${statusLabel(idea.status)}</span>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="editIdea('${idea.id}')" class="p-1.5 hover:bg-slate-100 rounded-lg transition" title="Bearbeiten">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+              <button onclick="deleteIdea('${idea.id}')" class="p-1.5 hover:bg-red-50 rounded-lg transition" title="Löschen">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 hover:text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <h3 class="font-semibold text-slate-900 mb-2 leading-snug">${escapeHtml(idea.title)}</h3>
+          ${idea.description ? `<p class="text-sm text-slate-600 mb-4 line-clamp-4 flex-1 whitespace-pre-wrap">${escapeHtml(idea.description)}</p>` : '<div class="flex-1"></div>'}
+          ${idea.tags && idea.tags.length ? `
+            <div class="flex flex-wrap gap-1.5 mt-auto pt-3 border-t border-slate-100">
+              ${idea.tags.map(t => `<span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">#${escapeHtml(t)}</span>`).join('')}
+            </div>` : ''}
+          <p class="text-xs text-slate-400 mt-3">${formatDate(idea.createdAt)}</p>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('de-DE', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+    }
+
+    // ========== Actions ==========
+    function editIdea(id) {
+      const ideas = loadIdeas();
+      const idea = ideas.find(i => i.id === id);
+      if (idea) openModal(idea);
+    }
+
+    function deleteIdea(id) {
+      if (!confirm('Diese Idee wirklich löschen?')) return;
+      const ideas = loadIdeas().filter(i => i.id !== id);
+      saveIdeas(ideas);
+      render();
+      showToast('Idee gelöscht');
+    }
+
+    // ========== Event Listeners ==========
+    document.getElementById('btnNew').addEventListener('click', () => openModal());
+    document.getElementById('btnEmptyNew').addEventListener('click', () => openModal());
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    document.getElementById('btnCancel').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+
+    document.getElementById('ideaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('ideaId').value;
+      const title = document.getElementById('ideaTitle').value.trim();
+      const description = document.getElementById('ideaDesc').value.trim();
+      const type = document.getElementById('ideaType').value;
+      const status = document.getElementById('ideaStatus').value;
+      const tags = document.getElementById('ideaTags').value
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      let ideas = loadIdeas();
+
+      if (id) {
+        // Update
+        ideas = ideas.map(i => i.id === id ? {
+          ...i,
+          title,
+          description,
+          type,
+          status,
+          tags,
+          updatedAt: Date.now()
+        } : i);
+        showToast('Idee aktualisiert');
+      } else {
+        // Create
+        ideas.push({
+          id: generateId(),
+          title,
+          description,
+          type,
+          status,
+          tags,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        showToast('Idee gespeichert');
+      }
+
+      saveIdeas(ideas);
+      closeModal();
+      render();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('filterType').addEventListener('change', render);
+    document.getElementById('filterStatus').addEventListener('change', render);
+
+    // Export
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const ideas = loadIdeas();
+      const blob = new Blob([JSON.stringify(ideas, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ideen-board-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Export gestartet');
+    });
+
+    // Import
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data)) throw new Error('Ungültiges Format');
+          const existing = loadIdeas();
+          // Merge by id, prefer imported
+          const map = new Map(existing.map(i => [i.id, i]));
+          data.forEach(i => map.set(i.id, i));
+          saveIdeas(Array.from(map.values()));
+          render();
+          showToast(`${data.length} Ideen importiert`);
+        } catch {
+          showToast('Import fehlgeschlagen');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Keyboard shortcut
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+      if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
